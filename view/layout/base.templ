@@ -45,7 +45,15 @@ templ BaseLayout() {
 			<!-- HTMX -->
 			<script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
 			<!-- CSS -->
-			<link rel="stylesheet" href="/assets/style.css"/>
+			<link rel="stylesheet" href="/assets/style.css" />
+			<script>
+				function copyLink(btn) {
+					navigator.clipboard.writeText(location.href).then(function () {
+						btn.classList.add("opacity-100");
+						setTimeout(function () { btn.classList.remove("opacity-100"); }, 1200);
+					});
+				}
+			</script>
 		</head>
 		<body class="bg-primary text-white">
 			{ children... }
