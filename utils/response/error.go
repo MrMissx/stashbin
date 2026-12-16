@@ -30,9 +30,10 @@ func PostgreErrToResponse(err error) (int, *ErrorResponse) {
 }
 
 var (
-	ErrInternalServerError = NewError("internal server error")
-	ErrDocumentNotFound    = NewError("document not found")
-	ErrInvalidBody         = NewError("invalid body")
-	ErrContentEmpty        = NewError("content is empty")
-	ErrNoKeyQuery          = NewError("no document key provided")
+	ErrInternalServerError     = NewError("internal server error")
+	ErrDocumentNotFound        = NewError("document not found")
+	ErrInvalidBody             = NewError("invalid body")
+	ErrContentEmpty            = NewError("content is empty")
+	ErrNoKeyQuery              = NewError("no document key provided")
+	ErrInvalidEncryptedPayload = NewError("invalid encrypted payload")
 )

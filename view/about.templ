@@ -44,6 +44,16 @@ templ About() {
 				</p>
 			</div>
 			<div class="space-y-3">
+				<h2 class="font-semibold text-xl">Encryption</h2>
+				<p>
+					If you set a password when saving, your text is encrypted in your browser
+					(AES-256-GCM, key derived with PBKDF2) before it is sent to us.
+					We store only the ciphertext and cannot read it. There is no password
+					recovery: if you forget the password, the paste is gone. We still see
+					metadata such as size, creation time and IP address.
+				</p>
+			</div>
+			<div class="space-y-3">
 				<h2 class="font-semibold text-xl">API Endpoint</h2>
 				<p>
 					You can use the API to create and read documents. You can send a http POST with a JSON body containing field named 'content'. Other than that, it will response a Bad Request. Here an example using curl.

@@ -10,7 +10,7 @@ templ Document(content string, slug string) {
 	{{ lines := strings.Split(content, "\n") }}
 	@layout.BaseLayout() {
 		@layout.Header() {
-			@icons.Tools(slug)
+			@icons.Tools(slug, true)
 		}
 		<main>
 			<div class="flex bg-secondary overflow-auto h-[calc(100vh-6rem)]">

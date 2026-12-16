@@ -22,6 +22,7 @@ flowchart LR
 
 - [paste/summary.md](paste/summary.md) — domain overview
 - [paste/document.md](paste/document.md) — Document entity: creation, slug generation, view counting
+- [paste/encryption.md](paste/encryption.md) — optional client-side password encryption: payload format, create/unlock flows
 
 ## web/ — HTTP surface & UI
 

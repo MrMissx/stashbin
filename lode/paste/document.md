@@ -6,10 +6,13 @@ Defined in `database/model/document.go`. One row in `documents`.
 type Document struct {
     Slug      string    `json:"key"`
     Content   string    `json:"content" form:"content"`
+    Encrypted bool      `json:"encrypted" form:"encrypted"`
     CreatedAt time.Time `json:"date"`
     Views     uint      `json:"views"`
 }
 ```
+
+`Encrypted == true` means `Content` is an `sb1.` client-side ciphertext blob, not human-readable text (see [encryption.md](encryption.md)).
 
 ## Creation (`Create` → `insertDocument`)
 
@@ -36,7 +39,7 @@ Invariants & quirks:
 ## Read (`GetBySlug`) & view counting
 
 ```go
-err := db.QueryRowx("SELECT slug, content, created_at, views FROM documents WHERE slug = $1 LIMIT 1", slug).Scan(...)
+err := db.QueryRowx("SELECT slug, content, created_at, views, encrypted FROM documents WHERE slug = $1 LIMIT 1", slug).Scan(...)
 go doc.incrementViews(db) // fire-and-forget
 ```
 
