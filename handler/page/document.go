@@ -21,5 +21,8 @@ func DocumentPageHandler(c echo.Context) error {
 		c.Redirect(http.StatusTemporaryRedirect, "/")
 		return nil
 	}
+	if doc.Encrypted {
+		return response.Render(c, http.StatusOK, view.Encrypted(doc.Slug))
+	}
 	return response.Render(c, http.StatusOK, view.Document(doc.Content, doc.Slug))
 }
