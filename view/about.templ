@@ -55,7 +55,7 @@ templ About() {
 				</p>
 				<p>
 					Because the password never leaves your browser, the <strong>API does not support
-					password encryption</strong> and rejects a <code>password</code> field. API
+					password encryption</strong> and ignores a <code>password</code> field. API
 					clients that want encryption must encrypt the text themselves and send an
 					<code>encrypted: true</code> document whose content is an
 					<code>sb1.</code> payload: base64url of salt (16 bytes) || IV (12 bytes) ||
@@ -116,8 +116,9 @@ const text = await StashBin.decryptText(got.data.content, "your-password");` }
 					</code>
 				</pre>
 				<p>
-					Sending a <code>password</code> field to the API returns 400 Bad Request,
-					because passwords are never sent to the server.
+					The API ignores a <code>password</code> field: passwords are never sent to the
+					server and the server never encrypts for you. To create an encrypted paste
+					through the API, encrypt it yourself first (see the example above).
 				</p>
 			</div>
 		</article>

@@ -32,7 +32,7 @@ sequenceDiagram
 
 - Non-empty `content` enforced → `400 ErrContentEmpty`; bad body → `400 ErrInvalidBody`; DB failure → `500`.
 - Optional `encrypted: true` requires `content` to start with `sb1.`, else `400 ErrInvalidEncryptedPayload` (see [../paste/encryption.md](../paste/encryption.md)). JSON response `data` includes `"encrypted": bool`.
-- A `password` field is rejected with `400 ErrPasswordNotSupported` — encryption is client-side only; the server never handles passwords. API clients encrypt before POST and send the `sb1.` payload (helper `StashBin.encryptText` on any page).
+- A `password` field is ignored — encryption is client-side only; the server never handles passwords. API callers must encrypt before POST and send the `sb1.` payload (helper `StashBin.encryptText` on any page); a plaintext `content` plus `password` is stored as plaintext.
 - The htmx branch (when a client sends `Hx-Request: true`) still returns 201 with `HX-Location`; the web app's save flow now posts JSON via `fetch` instead.
 
 ## GET /api/document contract

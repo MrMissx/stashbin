@@ -9,13 +9,13 @@ Encrypted pastes are produced and read entirely in the browser (`public/assets/a
 - KDF: PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte random salt → AES-256-GCM key.
 - Cipher: AES-256-GCM, 12-byte random IV; WebCrypto appends the 16-byte auth tag to the ciphertext.
 - Plaintext is UTF-8 (`TextEncoder`), so unicode works.
-- Server validates only the `sb1.` prefix (`ErrInvalidEncryptedPayload`), nothing about the ciphertext internals. It does **not** accept a `password` field: sending one returns `400 ErrPasswordNotSupported` instead of silently storing plaintext.
+- Server validates only the `sb1.` prefix (`ErrInvalidEncryptedPayload`), nothing about the ciphertext internals. A `password` field in an API request is simply ignored — the server never sees or handles passwords, and never encrypts for you.
 
 ## Browser-only by design (API contract)
 
 Encryption lives in `public/assets/app.js` and runs on the visitor's machine; the server never receives a password. Consequences for API callers:
 
-- `POST /api/document` with `password` → `400 ErrPasswordNotSupported` ("password is not supported by the API; encrypt in the browser and send an sb1. payload with encrypted: true"). This guards against the silent-plaintext footgun.
+- A `password` field is ignored — encryption is client-side only; the server never handles passwords. Warning for API callers: `{"content":"text","password":"x"}` still stores plaintext; encrypt before POST and send the `sb1.` payload (helper `StashBin.encryptText` on any page).
 - To create an encrypted paste via the API, the client must encrypt itself. In any StashBin page (or a copy of `app.js`) use `StashBin.encryptText(text, password)` and send:
   ```js
   fetch("/api/document", {

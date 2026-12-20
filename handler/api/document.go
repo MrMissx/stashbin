@@ -40,9 +40,6 @@ func CreateDocument(c echo.Context) error {
 	if doc.Content == "" {
 		return c.JSON(http.StatusBadRequest, response.ErrContentEmpty)
 	}
-	if doc.Password != "" {
-		return c.JSON(http.StatusBadRequest, response.ErrPasswordNotSupported)
-	}
 	if doc.Encrypted && !strings.HasPrefix(doc.Content, "sb1.") {
 		return c.JSON(http.StatusBadRequest, response.ErrInvalidEncryptedPayload)
 	}
