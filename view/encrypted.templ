@@ -1,0 +1,34 @@
+package view
+
+import (
+	"github.com/mrmissx/stashbin/view/icons"
+	"github.com/mrmissx/stashbin/view/layout"
+)
+
+templ Encrypted(slug string) {
+	@layout.BaseLayout() {
+		@layout.Header() {
+			@icons.Tools(slug, false)
+		}
+		<main id="unlock-view" class="flex items-center justify-center h-[calc(100vh-6rem)] bg-secondary px-6">
+			<form id="unlock-form" data-slug={ slug } onsubmit="event.preventDefault(); unlockPaste()" class="w-full max-w-sm space-y-4">
+				<h1 class="font-semibold text-xl">This paste is password protected.</h1>
+				<input
+					id="unlock-password"
+					type="password"
+					autofocus
+					required
+					autocomplete="current-password"
+					placeholder="Password"
+					class="w-full px-3 py-2 rounded bg-primary text-editor placeholder:opacity-50 focus:ring-1 focus:ring-[#E3B23C]"
+				/>
+				<p id="unlock-error" class="text-[#DDA3B2] text-sm" role="alert"></p>
+				<button id="unlock-button" type="submit" class="px-4 py-2 rounded bg-[#E3B23C] text-primary font-semibold hover:opacity-90 cursor-pointer">
+					Unlock
+				</button>
+			</form>
+		</main>
+		<main id="document-view" hidden class="flex bg-secondary overflow-auto h-[calc(100vh-6rem)]"></main>
+		@layout.Footer()
+	}
+}

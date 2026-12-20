@@ -8,7 +8,7 @@ All routes are registered in `stashbin.go` (`setupApp` + `main`). Handlers live 
 |---|---|---|---|
 | GET | `/` | `page.HomeHandler` | editor page |
 | GET | `/about` | `page.AboutHandler` | static about page |
-| GET | `/:slug` | `page.DocumentPageHandler` | renders paste; `307 → /` if slug unknown |
+| GET | `/:slug` | `page.DocumentPageHandler` | renders paste, or password unlock shell when encrypted; `307 → /` if slug unknown |
 | GET | `/raw/:slug` | `page.RawPageHandler` | `text/plain` body; `307 → /` if unknown |
 | GET | `/health` | `api.HealthCheck` | `{"message":"ok"}` (no DB check) |
 | POST | `/api/document` | `api.CreateDocument` | form body `content=...` |
@@ -31,12 +31,14 @@ sequenceDiagram
 ```
 
 - Non-empty `content` enforced → `400 ErrContentEmpty`; bad body → `400 ErrInvalidBody`; DB failure → `500`.
-- The htmx branch returns an empty 201 body — htmx client-side follows `HX-Location`.
+- Optional `encrypted: true` requires `content` to start with `sb1.`, else `400 ErrInvalidEncryptedPayload` (see [../paste/encryption.md](../paste/encryption.md)). JSON response `data` includes `"encrypted": bool`.
+- A `password` field is ignored — encryption is client-side only; the server never handles passwords. API callers must encrypt before POST and send the `sb1.` payload (helper `StashBin.encryptText` on any page); a plaintext `content` plus `password` is stored as plaintext.
+- The htmx branch (when a client sends `Hx-Request: true`) still returns 201 with `HX-Location`; the web app's save flow now posts JSON via `fetch` instead.
 
 ## GET /api/document contract
 
 - Missing `key` query param → `400 ErrNoKeyQuery`; unknown slug → `404 ErrDocumentNotFound`.
-- Success → `{"ok":true,"message":...,"data":{"content":...}}` (no key/views in the response).
+- Success → `{"ok":true,"message":...,"data":{"content":...,"encrypted":bool}}` (no key/views in the response). For encrypted docs `content` is the ciphertext blob.
 
 ## Cross-cutting middleware
 

@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/labstack/echo/v4"
@@ -22,7 +23,10 @@ func GetDocumentBySlug(c echo.Context) error {
 		return c.JSON(http.StatusNotFound, response.ErrDocumentNotFound)
 	}
 
-	return c.JSON(http.StatusOK, response.NewResult("successfuly retrieved document", response.JSON{"content": doc.Content}))
+	return c.JSON(http.StatusOK, response.NewResult("successfuly retrieved document", response.JSON{
+		"content":   doc.Content,
+		"encrypted": doc.Encrypted,
+	}))
 }
 
 func CreateDocument(c echo.Context) error {
@@ -35,6 +39,9 @@ func CreateDocument(c echo.Context) error {
 	}
 	if doc.Content == "" {
 		return c.JSON(http.StatusBadRequest, response.ErrContentEmpty)
+	}
+	if doc.Encrypted && !strings.HasPrefix(doc.Content, "sb1.") {
+		return c.JSON(http.StatusBadRequest, response.ErrInvalidEncryptedPayload)
 	}
 
 	db := c.Get("db").(*sqlx.DB)
@@ -51,9 +58,10 @@ func CreateDocument(c echo.Context) error {
 	return c.JSON(http.StatusCreated, response.NewResult(
 		"succesfully created document",
 		response.JSON{
-			"key":    doc.Slug,
-			"length": len(doc.Content),
-			"date":   doc.CreatedAt,
+			"key":       doc.Slug,
+			"length":    len(doc.Content),
+			"date":      doc.CreatedAt,
+			"encrypted": doc.Encrypted,
 		},
 	))
 }

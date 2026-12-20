@@ -7,9 +7,21 @@ import (
 
 templ Home() {
 	@layout.BaseLayout() {
-		<form hx-post="/api/document" hx-trigger="keydown[keyCode === 83 && (ctrlKey || metaKey)]">
+		<form id="editor-form" onsubmit="event.preventDefault(); savePaste()">
 			@layout.Header() {
-				@icons.Save()
+				<div class="flex items-center gap-3">
+					<span id="save-error" class="text-[#DDA3B2] text-sm" role="alert"></span>
+					<input
+						id="paste-password"
+						type="password"
+						autocomplete="new-password"
+						placeholder="Encrypt with password"
+						aria-label="Encrypt with password (optional)"
+						title="Optional: encrypt in your browser. Minimum 8 characters."
+						class="w-40 md:w-52 px-2 py-1 text-sm rounded bg-secondary text-editor placeholder:opacity-50 border border-transparent focus:border-[#E3B23C]"
+					/>
+					@icons.Save()
+				</div>
 			}
 			<main>
 				<textarea
@@ -21,13 +33,5 @@ templ Home() {
 			</main>
 		</form>
 		@layout.Footer()
-		<script>
-			document.addEventListener("keydown", (e) => {
-				if (e.keyCode == 83 && (navigator.platform.match("Mac") ? e.metaKey : e.ctrlKey)) {
-					e.preventDefault();
-					return
-				}
-			}, false);
-		</script>
 	}
 }

@@ -34,11 +34,12 @@ CREATE TABLE documents (
     content text NOT NULL,
     created_at timestamptz NOT NULL,
     views int8 NOT NULL DEFAULT 0,
+    encrypted boolean NOT NULL DEFAULT false,
     CONSTRAINT idx_documents_slug UNIQUE (slug)
 );
 ```
 
-- Only two migrations exist: init (id/slug/content/created_at) and `add_view` (views).
+- Three migrations: init (id/slug/content/created_at), `add_view` (views), `add_encrypted` (encrypted, default false safe for existing rows).
 - Query SQL lives in `database/model/document.go` (see [../paste/document.md](../paste/document.md)); no repository layer, no ORM.
 
 Related: [../practices.md](../practices.md).

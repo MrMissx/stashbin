@@ -44,6 +44,28 @@ templ About() {
 				</p>
 			</div>
 			<div class="space-y-3">
+				<h2 class="font-semibold text-xl">Encryption</h2>
+				<p>
+					Encryption runs in your browser, never on our server. If you set a password
+					when saving, your text is encrypted with AES-256-GCM (key derived from your
+					password with PBKDF2) before it is sent to us. We store only the ciphertext
+					and cannot read it. There is no password recovery: if you forget the
+					password, the paste is gone. We still see metadata such as size, creation
+					time and IP address.
+				</p>
+				<p>
+					Because the password never leaves your browser, the <strong>API does not support
+					password encryption</strong> and ignores a <code>password</code> field. API
+					clients that want encryption must encrypt the text themselves and send an
+					<code>encrypted: true</code> document whose content is an
+					<code>sb1.</code> payload: base64url of salt (16 bytes) || IV (12 bytes) ||
+					AES-GCM ciphertext, using PBKDF2-HMAC-SHA256 (600,000 iterations). On any
+					StashBin page you can call <code>StashBin.encryptText(text, password)</code>
+					and <code>StashBin.decryptText(payload, password)</code> from the browser
+					console or your own script.
+				</p>
+			</div>
+			<div class="space-y-3">
 				<h2 class="font-semibold text-xl">API Endpoint</h2>
 				<p>
 					You can use the API to create and read documents. You can send a http POST with a JSON body containing field named 'content'. Other than that, it will response a Bad Request. Here an example using curl.
@@ -71,6 +93,33 @@ templ About() {
 				<pre class="pl-4 py-2 overflow-auto bg-gray-800">
 					<code>{ `curl -X GET 'https://stashbin.xyz/raw/examplekey'` }</code>
 				</pre>
+				<p>
+					Encrypted documents are created client-side. The API only accepts an
+					already-encrypted payload, and GET returns the ciphertext (with
+					<code>"encrypted": true</code>). This example runs in a browser on any
+					StashBin page:
+				</p>
+				<pre class="pl-4 py-2 overflow-auto bg-gray-800">
+					<code>
+						{ `// Create
+const content = await StashBin.encryptText("Hi Mom", "your-password");
+const res = await fetch("/api/document", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ content, encrypted: true }),
+});
+const { data } = await res.json(); // data.key
+
+// Read
+const got = await (await fetch("/api/document?key=" + data.key)).json();
+const text = await StashBin.decryptText(got.data.content, "your-password");` }
+					</code>
+				</pre>
+				<p>
+					The API ignores a <code>password</code> field: passwords are never sent to the
+					server and the server never encrypts for you. To create an encrypted paste
+					through the API, encrypt it yourself first (see the example above).
+				</p>
 			</div>
 		</article>
 		@layout.Footer()
