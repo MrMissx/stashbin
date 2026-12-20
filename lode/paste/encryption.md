@@ -34,7 +34,7 @@ Encryption lives in `public/assets/app.js` and runs on the visitor's machine; th
 sequenceDiagram
     participant B as Browser (app.js)
     participant S as Server
-    B->>B: password (>=8 chars) + text → encryptText → "sb1...."
+    B->>B: password (>=4 chars) + text → encryptText → "sb1...."
     B->>S: POST /api/document {"content":"sb1....","encrypted":true}
     S-->>B: 201 {"data":{"key":...}}
     B->>B: location = /{key}
@@ -69,7 +69,7 @@ sequenceDiagram
 
 - Server and DB operator cannot read encrypted content; they still see size, timestamps, IP and request metadata.
 - Forgot password = lost paste (no recovery).
-- Weak passwords can be brute-forced offline by anyone holding the ciphertext; PBKDF2 600k only slows it. Min 8 chars is enforced client-side only.
+- Weak passwords can be brute-forced offline by anyone holding the ciphertext; PBKDF2 600k only slows it. Min 4 chars is enforced client-side only.
 - Client trusts the served `app.js`: a compromised server/XSS can capture the password before encryption (documented on About).
 - Plain legacy documents (`encrypted=false`) are untouched.
 - Node tests: `tests/crypto.test.mjs` imports `public/assets/app.js` and exercises roundtrip, random salt/IV, wrong password, malformed payload.
