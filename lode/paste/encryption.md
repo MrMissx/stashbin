@@ -9,7 +9,24 @@ Encrypted pastes are produced and read entirely in the browser (`public/assets/a
 - KDF: PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte random salt → AES-256-GCM key.
 - Cipher: AES-256-GCM, 12-byte random IV; WebCrypto appends the 16-byte auth tag to the ciphertext.
 - Plaintext is UTF-8 (`TextEncoder`), so unicode works.
-- Server validates only the `sb1.` prefix (`ErrInvalidEncryptedPayload`), nothing about the ciphertext internals.
+- Server validates only the `sb1.` prefix (`ErrInvalidEncryptedPayload`), nothing about the ciphertext internals. It does **not** accept a `password` field: sending one returns `400 ErrPasswordNotSupported` instead of silently storing plaintext.
+
+## Browser-only by design (API contract)
+
+Encryption lives in `public/assets/app.js` and runs on the visitor's machine; the server never receives a password. Consequences for API callers:
+
+- `POST /api/document` with `password` → `400 ErrPasswordNotSupported` ("password is not supported by the API; encrypt in the browser and send an sb1. payload with encrypted: true"). This guards against the silent-plaintext footgun.
+- To create an encrypted paste via the API, the client must encrypt itself. In any StashBin page (or a copy of `app.js`) use `StashBin.encryptText(text, password)` and send:
+  ```js
+  fetch("/api/document", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: payload, encrypted: true }),
+  });
+  ```
+- `GET /api/document?key=<slug>` returns `{content, encrypted}` — the `sb1.` payload for encrypted docs; decrypt with `StashBin.decryptText(content, password)`. `/raw/:slug` also returns the payload.
+- This is the same split as Spacebin's encrypted pastes: server stores ciphertext, clients bring their own encryption; the payload format is public so API users can reimplement it (PBKDF2-HMAC-SHA256 600k, salt 16 bytes, IV 12 bytes, AES-256-GCM).
+- About page (`view/about.templ`) documents this for visitors, including the JS helper snippet.
 
 ## Create flow
 

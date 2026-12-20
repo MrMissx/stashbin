@@ -36,4 +36,5 @@ var (
 	ErrContentEmpty            = NewError("content is empty")
 	ErrNoKeyQuery              = NewError("no document key provided")
 	ErrInvalidEncryptedPayload = NewError("invalid encrypted payload")
+	ErrPasswordNotSupported    = NewError("password is not supported by the API; encrypt in the browser and send an sb1. payload with encrypted: true")
 )

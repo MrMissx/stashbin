@@ -7,12 +7,13 @@ type Document struct {
     Slug      string    `json:"key"`
     Content   string    `json:"content" form:"content"`
     Encrypted bool      `json:"encrypted" form:"encrypted"`
+    Password  string    `json:"password" form:"password"` // never stored; API rejects non-empty
     CreatedAt time.Time `json:"date"`
     Views     uint      `json:"views"`
 }
 ```
 
-`Encrypted == true` means `Content` is an `sb1.` client-side ciphertext blob, not human-readable text (see [encryption.md](encryption.md)).
+`Encrypted == true` means `Content` is an `sb1.` client-side ciphertext blob, not human-readable text (see [encryption.md](encryption.md)). `Password` exists only so JSON/form binding can detect and reject it (`ErrPasswordNotSupported`); it never reaches the database or logs.
 
 ## Creation (`Create` → `insertDocument`)
 

@@ -9,9 +9,12 @@ import (
 )
 
 type Document struct {
-	Slug      string    `json:"key"`
-	Content   string    `json:"content" form:"content"`
-	Encrypted bool      `json:"encrypted" form:"encrypted"`
+	Slug      string `json:"key"`
+	Content   string `json:"content" form:"content"`
+	Encrypted bool   `json:"encrypted" form:"encrypted"`
+	// Password is never stored — encryption is client-side only. It exists so
+	// the API can detect and reject clients trying to send a password.
+	Password  string    `json:"password" form:"password"`
 	CreatedAt time.Time `json:"date"`
 	Views     uint      `json:"views"`
 }
