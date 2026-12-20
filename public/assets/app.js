@@ -3,6 +3,7 @@ const SB_PREFIX = "sb1.";
 const SB_ITERATIONS = 600000;
 const SB_SALT_LEN = 16;
 const SB_IV_LEN = 12;
+const SB_MIN_PASSWORD = 4;
 
 function b64uEncode(bytes) {
   let bin = "";
@@ -79,8 +80,8 @@ if (typeof document !== "undefined") {
     const password = pwEl ? pwEl.value : "";
     sbShowError("");
     if (!editor.value) return sbShowError("Nothing to save.");
-    if (password && password.length < 8) {
-      return sbShowError("Password must be at least 8 characters.");
+    if (password && password.length < SB_MIN_PASSWORD) {
+      return sbShowError("Password must be at least " + SB_MIN_PASSWORD + " characters.");
     }
     const btn = document.querySelector("#editor-form button[aria-label='Save paste']");
     if (btn) btn.disabled = true;

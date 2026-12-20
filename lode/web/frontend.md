@@ -17,7 +17,7 @@
 </form>
 ```
 
-- `savePaste()` in `public/assets/app.js` handles Save button (`onclick`) and Ctrl/Cmd+S (document keydown listener). If `#paste-password` is non-empty (≥8 chars), it encrypts the text with `encryptText` and POSTs JSON `{content: "sb1....", encrypted: true}`; otherwise plain `{content, encrypted:false}`. Then `location.href = "/" + key`. Save errors show in `#save-error`.
+- `savePaste()` in `public/assets/app.js` handles Save button (`onclick`) and Ctrl/Cmd+S (document keydown listener). If `#paste-password` is non-empty (≥4 chars), it encrypts the text with `encryptText` and POSTs JSON `{content: "sb1....", encrypted: true}`; otherwise plain `{content, encrypted:false}`. Then `location.href = "/" + key`. Save errors show in `#save-error`.
 - htmx is no longer used for saving; it remains for `hx-boost` navigation. The old inline Ctrl+S script was removed.
 
 ## Encrypted view
